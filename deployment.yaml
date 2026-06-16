@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universidade-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: universidade-app
+  template:
+    metadata:
+      labels:
+        app: universidade-app
+    spec:
+      containers:
+      - name: universidade-node
+        # IMPORTANTE: Garante que o nome abaixo é exatamente o do Docker Hub
+        image: danielfalone/universidade-app:latest 
+        imagePullPolicy: Always # Força o K8s a baixar a imagem nova sempre
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - name: dados-storage
+          mountPath: /app/data # Onde o banco de dados será salvo permanentemente
+      volumes:
+      - name: dados-storage
+        persistentVolumeClaim:
+          claimName: universidade-pvc # Nome definido no teu arquivo pvc.yaml

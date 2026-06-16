@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .            
+    container_name: universidade-projeto 
+    ports:
+      - "3000:3000"     
+    volumes:
+      - ./dados:/app/data 
+    restart: always      

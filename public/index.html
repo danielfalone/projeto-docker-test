@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Universidade - Sistema CRUD</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: white; margin: 10% auto; padding: 20px; border-radius: 8px; width: 400px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .modal-content input { width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn-save { background-color: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%; }
+        .btn-delete { background-color: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; margin-left: 5px;}
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <div class="title-area"><h1>Universidade</h1></div>
+            <nav class="nav-links"><a href="#">Home</a><a href="#">Lista de Estudantes</a></nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="table-header"><h2>Estudantes</h2></div>
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>Nome</th><th>Endereço</th><th>Cidade</th><th>Estado</th><th>Email</th><th>Telefone</th><th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="student-list">
+                </tbody>
+        </table>
+        <button class="btn-add" onclick="openModal()">+ Adicionar novo Estudante</button>
+    </main>
+
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Novo Estudante</h3>
+            <input type="hidden" id="studentId">
+            <input type="text" id="nome" placeholder="Nome">
+            <input type="text" id="endereco" placeholder="Endereço">
+            <input type="text" id="cidade" placeholder="Cidade">
+            <input type="text" id="estado" placeholder="Estado">
+            <input type="email" id="email" placeholder="Email">
+            <input type="text" id="telefone" placeholder="Telefone">
+            <button class="btn-save" onclick="saveStudent()">Salvar</button>
+            <button style="margin-top: 10px; background: none; border: none; color: gray; cursor: pointer; width: 100%;" onclick="closeModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("studentModal");
+        
+        async function loadStudents() {
+            const res = await fetch('/api/estudantes');
+            const data = await res.json();
+            const list = document.getElementById('student-list');
+            list.innerHTML = '';
+            data.forEach(s => {
+                list.innerHTML += `
+                    <tr>
+                        <td>${s.nome}</td><td>${s.endereco}</td><td>${s.cidade}</td>
+                        <td>${s.estado}</td><td>${s.email}</td><td>${s.telefone}</td>
+                        <td>
+                            <button class="btn-edit" onclick='editStudent(${JSON.stringify(s)})'>Edit</button>
+                            <button class="btn-delete" onclick="deleteStudent(${s.id})">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        async function saveStudent() {
+            const id = document.getElementById('studentId').value;
+            const data = {
+                nome: document.getElementById('nome').value,
+                endereco: document.getElementById('endereco').value,
+                cidade: document.getElementById('cidade').value,
+                estado: document.getElementById('estado').value,
+                email: document.getElementById('email').value,
+                telefone: document.getElementById('telefone').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/estudantes/${id}` : '/api/estudantes';
+
+            await fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            closeModal();
+            loadStudents();
+        }
+
+        async function deleteStudent(id) {
+            if(confirm("Tem certeza que deseja excluir?")) {
+                await fetch(`/api/estudantes/${id}`, { method: 'DELETE' });
+                loadStudents();
+            }
+        }
+
+        function openModal() {
+            document.getElementById('studentId').value = '';
+            document.getElementById('modalTitle').innerText = 'Novo Estudante';
+            modal.style.display = "block";
+        }
+
+        function editStudent(s) {
+            document.getElementById('studentId').value = s.id;
+            document.getElementById('nome').value = s.nome;
+            document.getElementById('endereco').value = s.endereco;
+            document.getElementById('cidade').value = s.cidade;
+            document.getElementById('estado').value = s.estado;
+            document.getElementById('email').value = s.email;
+            document.getElementById('telefone').value = s.telefone;
+            document.getElementById('modalTitle').innerText = 'Editar Estudante';
+            modal.style.display = "block";
+        }
+
+        function closeModal() { modal.style.display = "none"; }
+        window.onload = loadStudents;
+    </script>
+</body>
+</html>
